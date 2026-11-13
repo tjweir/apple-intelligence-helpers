@@ -1,0 +1,184 @@
+{
+  "configurations": [
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Debug tagit",
+      "target": "tagit",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug tagit"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Release tagit",
+      "target": "tagit",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release tagit"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Debug summarize",
+      "target": "summarize",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug summarize"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Release summarize",
+      "target": "summarize",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release summarize"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Debug similar",
+      "target": "similar",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug similar"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Release similar",
+      "target": "similar",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release similar"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Debug sentiment",
+      "target": "sentiment",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug sentiment"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Release sentiment",
+      "target": "sentiment",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release sentiment"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Debug rewrite",
+      "target": "rewrite",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug rewrite"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Release rewrite",
+      "target": "rewrite",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release rewrite"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Debug proofread",
+      "target": "proofread",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug proofread"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Release proofread",
+      "target": "proofread",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release proofread"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Debug langid",
+      "target": "langid",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug langid"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Release langid",
+      "target": "langid",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release langid"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Debug extract",
+      "target": "extract",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug extract"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Release extract",
+      "target": "extract",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release extract"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Debug entities",
+      "target": "entities",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug entities"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Release entities",
+      "target": "entities",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release entities"
+    }
+  ]
+}
