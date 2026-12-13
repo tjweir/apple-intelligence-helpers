@@ -2,6 +2,10 @@ import ArgumentParser
 import AIHelpers
 import Foundation
 
+#if canImport(FoundationModels)
+import FoundationModels
+#endif
+
 @main
 struct TagIt: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
@@ -35,8 +39,7 @@ struct TagIt: AsyncParsableCommand {
 
         let instructions = """
         You are a precise content tagger. Analyze text and produce relevant, \
-        specific tags. Return ONLY the tags, one per line, with no numbering, \
-        explanations, or other text.
+        specific tags.
         """
 
         let styleGuide: String
@@ -58,17 +61,18 @@ struct TagIt: AsyncParsableCommand {
         ---
         """
 
-        let response = try await ModelSession.generate(
+        let reply = try await ModelSession.generate(
             instructions: instructions,
-            prompt: prompt
+            prompt: prompt,
+            as: TagList.self
         )
 
-        let lines: [String] = response
-            .split(separator: "\n")
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-
-        let tags: [String] = Array(lines.prefix(max))
+        let tags: [String] = Array(
+            reply.tags
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+                .prefix(max)
+        )
 
         if json {
             try Output.json(TagResult(tags: tags, style: style.rawValue))
@@ -89,4 +93,14 @@ enum TagStyle: String, ExpressibleByArgument, Sendable {
 struct TagResult: Codable {
     let tags: [String]
     let style: String
+}
+
+// MARK: - Model request types
+
+/// The structured reply the model is asked for.
+@available(macOS 26, *)
+@Generable
+struct TagList {
+    @Guide(description: "Relevant tags for the text, most important first, without duplication.")
+    var tags: [String]
 }

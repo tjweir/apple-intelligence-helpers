@@ -2,6 +2,10 @@ import ArgumentParser
 import AIHelpers
 import Foundation
 
+#if canImport(FoundationModels)
+import FoundationModels
+#endif
+
 @main
 struct Proofread: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
@@ -72,10 +76,8 @@ struct Proofread: AsyncParsableCommand {
     @available(macOS 26, *)
     private func showSuggestions(for text: String) async throws {
         let instructions = """
-        You are a meticulous proofreader. Identify issues in the text and list \
-        each one as a concrete suggestion. Format each suggestion on its own line as:
-        - ISSUE: brief description → SUGGESTION: how to fix it
-        If no issues are found, respond with "No issues found."
+        You are a meticulous proofreader. Identify each issue in the text and \
+        propose a concrete fix for it.
         """
 
         let prompt = """
@@ -85,21 +87,26 @@ struct Proofread: AsyncParsableCommand {
         ---
         """
 
-        let response = try await ModelSession.generate(
+        let reply = try await ModelSession.generate(
             instructions: instructions,
-            prompt: prompt
+            prompt: prompt,
+            as: SuggestionList.self
         )
 
-        let result = response.trimmingCharacters(in: .whitespacesAndNewlines)
+        let items = reply.suggestions
 
         if json {
-            let items = result
-                .split(separator: "\n")
-                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-                .filter { !$0.isEmpty }
-            try Output.json(["suggestions": items])
+            try Output.json(SuggestionsResult(
+                suggestions: items.map { SuggestionItem(issue: $0.issue, suggestion: $0.suggestion) }
+            ))
         } else {
-            Output.text(result)
+            if items.isEmpty {
+                Output.text("No issues found.")
+            } else {
+                for item in items {
+                    Output.text("\(item.issue) → \(item.suggestion)")
+                }
+            }
         }
     }
 }
@@ -109,4 +116,34 @@ struct Proofread: AsyncParsableCommand {
 struct ProofreadResult: Codable {
     let corrected: String
     let hadChanges: Bool
+}
+
+struct SuggestionItem: Codable {
+    let issue: String
+    let suggestion: String
+}
+
+struct SuggestionsResult: Codable {
+    let suggestions: [SuggestionItem]
+}
+
+// MARK: - Model request types
+
+/// One suggested correction.
+@available(macOS 26, *)
+@Generable
+struct ModelSuggestion {
+    @Guide(description: "The issue found in the text, described briefly.")
+    var issue: String
+
+    @Guide(description: "How to fix the issue.")
+    var suggestion: String
+}
+
+/// The structured reply the model is asked for.
+@available(macOS 26, *)
+@Generable
+struct SuggestionList {
+    @Guide(description: "The issues found in the text, most important first.")
+    var suggestions: [ModelSuggestion]
 }
