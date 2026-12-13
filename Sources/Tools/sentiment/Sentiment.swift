@@ -51,12 +51,32 @@ struct Sentiment: ParsableCommand {
 
     // MARK: - Analysis
 
+    /// Overall sentiment as a word-count-weighted average of per-sentence scores.
+    ///
+    /// NLTagger scores one unit at a time, so tagging a single index would judge
+    /// the whole document by whichever unit happened to start there.
     private func analyzeOverall(_ text: String) -> Double {
         let tagger = NLTagger(tagSchemes: [.sentimentScore])
         tagger.string = text
-        let range = text.startIndex..<text.endIndex
-        let (tag, _) = tagger.tag(at: text.startIndex, unit: .paragraph, scheme: .sentimentScore)
-        return Double(tag?.rawValue ?? "0") ?? 0.0
+
+        var totalScore = 0.0
+        var totalWords = 0
+
+        tagger.enumerateTags(
+            in: text.startIndex..<text.endIndex,
+            unit: .sentence,
+            scheme: .sentimentScore,
+            options: [.omitWhitespace]
+        ) { tag, range in
+            let words = text[range].split(whereSeparator: { $0.isWhitespace }).count
+            let score = Double(tag?.rawValue ?? "0") ?? 0.0
+            totalScore += score * Double(words)
+            totalWords += words
+            return true
+        }
+
+        guard totalWords > 0 else { return 0.0 }
+        return totalScore / Double(totalWords)
     }
 
     private func analyzeSentences(_ text: String) -> [SentenceResult] {
