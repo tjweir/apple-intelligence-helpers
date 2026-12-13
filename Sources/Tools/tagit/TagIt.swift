@@ -63,15 +63,15 @@ struct TagIt: AsyncParsableCommand {
             prompt: prompt
         )
 
-        let tags = response
+        let lines: [String] = response
             .split(separator: "\n")
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-            .prefix(max)
-            .map(String.init)
+
+        let tags: [String] = Array(lines.prefix(max))
 
         if json {
-            try Output.json(TagResult(tags: Array(tags), style: style.rawValue))
+            try Output.json(TagResult(tags: tags, style: style.rawValue))
         } else {
             for tag in tags {
                 print(tag)
