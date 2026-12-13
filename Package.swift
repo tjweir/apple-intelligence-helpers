@@ -60,6 +60,11 @@ let package = Package(
             path: "Sources/Tools/rewrite"
         ),
         .executableTarget(
+            name: "classify",
+            dependencies: ["AIHelpers"],
+            path: "Sources/Tools/classify"
+        ),
+        .executableTarget(
             name: "proofread",
             dependencies: ["AIHelpers"],
             path: "Sources/Tools/proofread"

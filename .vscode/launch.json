@@ -179,6 +179,26 @@
       "target": "entities",
       "configuration": "release",
       "preLaunchTask": "swift: Build Release entities"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Debug classify",
+      "target": "classify",
+      "configuration": "debug",
+      "preLaunchTask": "swift: Build Debug classify"
+    },
+    {
+      "type": "swift",
+      "request": "launch",
+      "args": [],
+      "cwd": "${workspaceFolder:apple-intelligence-helpers}",
+      "name": "Release classify",
+      "target": "classify",
+      "configuration": "release",
+      "preLaunchTask": "swift: Build Release classify"
     }
   ]
 }

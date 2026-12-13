@@ -34,7 +34,7 @@ public enum ModelSession {
         }
     }
 
-    /// Send a prompt (with optional system instructions) and return the response text.
+    /// Send a prompt and return the response text.
     @available(macOS 26, *)
     public static func generate(
         instructions: String? = nil,
@@ -53,6 +53,29 @@ public enum ModelSession {
         return response.content
     }
 
+    /// Send a prompt and decode the reply into a typed value.
+    ///
+    /// Uses Foundation Models' structured-output support, so the caller gets a
+    /// real value back instead of a string it has to parse by hand.
+    @available(macOS 26, *)
+    public static func generate<Payload: Generable>(
+        instructions: String? = nil,
+        prompt: String,
+        as type: Payload.Type
+    ) async throws -> Payload {
+        try ensureAvailable()
+
+        let session: LanguageModelSession
+        if let instructions {
+            session = LanguageModelSession(instructions: instructions)
+        } else {
+            session = LanguageModelSession()
+        }
+
+        let response = try await session.respond(to: prompt, generating: type)
+        return response.content
+    }
+
     #else
 
     // Stub for platforms where FoundationModels doesn't exist at all (e.g. Linux).
@@ -66,6 +89,15 @@ public enum ModelSession {
         instructions: String? = nil,
         prompt: String
     ) async throws -> String {
+        throw ModelError.unavailable
+    }
+
+    @available(macOS 26, *)
+    public static func generate<Payload>(
+        instructions: String? = nil,
+        prompt: String,
+        as type: Payload.Type
+    ) async throws -> Payload {
         throw ModelError.unavailable
     }
 

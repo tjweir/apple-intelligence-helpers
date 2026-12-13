@@ -34,6 +34,7 @@ macOS 15 but will print a clear error if you run them before upgrading.
 | `rewrite` | Rewrite text in a different tone |
 | `proofread` | Grammar and style correction |
 | `extract` | Pull structured data from unstructured text |
+| `classify` | Score text against a fixed set of labels |
 
 ## Build
 
@@ -44,7 +45,7 @@ swift build -c release
 Binaries land in `.build/release/`. Copy them to your PATH:
 
 ```bash
-cp .build/release/{sentiment,entities,langid,similar,summarize,tagit,rewrite,proofread,extract} /usr/local/bin/
+cp .build/release/{sentiment,entities,langid,similar,summarize,tagit,rewrite,proofread,extract,classify} /usr/local/bin/
 ```
 
 ## Usage
@@ -137,6 +138,15 @@ echo "Lunch at Café Roma, Jan 5 2025, total $42.50" | \
 #   "date": "Jan 5 2025",
 #   "vendor": "Café Roma"
 # }
+```
+
+### classify
+
+```bash
+echo "The app keeps crashing on launch" | classify --labels 'bug,question,feature'
+# ████░░░░░░░░░░░░░░░░  bug  73.2%
+
+echo "How do I reset my password?" | classify --labels 'bug,question,feature' --top 2
 ```
 
 ## Composing tools
