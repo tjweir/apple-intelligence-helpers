@@ -2,6 +2,10 @@ import ArgumentParser
 import AIHelpers
 import Foundation
 
+#if canImport(FoundationModels)
+import FoundationModels
+#endif
+
 @main
 struct Extract: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
@@ -38,41 +42,85 @@ struct Extract: AsyncParsableCommand {
             throw ModelError.unavailable
         }
 
-        let fields = schemaDict.keys.sorted().joined(separator: ", ")
+        // Build a dynamic generation schema from the user's field/type mapping.
+        let generationSchema = try Self.generationSchema(from: schemaDict)
 
         let instructions = """
         You are a precise data extractor. Given unstructured text and a set of fields, \
-        extract the values for each field. Return ONLY valid JSON matching the requested \
-        schema. If a field cannot be determined, use null.
+        extract the value for each field. If a field cannot be determined, use an empty string.
         """
 
         let prompt = """
-        Extract these fields: \(fields)
-
-        Schema: \(schema)
-
         Text:
         ---
         \(text)
         ---
 
-        Return ONLY a JSON object with the extracted values.
+        Extract the requested fields.
         """
 
-        let response = try await ModelSession.generate(
-            instructions: instructions,
-            prompt: prompt
-        )
+        let session = LanguageModelSession(instructions: instructions)
+        let response = try await session.respond(to: prompt, schema: generationSchema)
 
-        // Try to parse and re-format the JSON for consistent output.
-        let cleaned = response.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let data = cleaned.data(using: .utf8),
-           let obj = try? JSONSerialization.jsonObject(with: data),
-           let pretty = try? JSONSerialization.data(withJSONObject: obj, options: [.prettyPrinted, .sortedKeys]) {
-            print(String(data: pretty, encoding: .utf8)!)
-        } else {
-            // Fall back to raw output if it's not valid JSON.
-            print(cleaned)
+        // Pretty-print the JSON output with sorted keys, matching the other tools.
+        let outputData = try Self.prettyPrintJSON(response.content.jsonString)
+        print(String(data: outputData, encoding: .utf8)!)
+    }
+
+    /// Builds a `GenerationSchema` from a JSON object mapping field names to type names.
+    @available(macOS 26, *)
+    private static func generationSchema(from schema: [String: Any]) throws -> GenerationSchema {
+        var properties: [DynamicGenerationSchema.Property] = []
+
+        for (field, type) in schema.sorted(by: { $0.key < $1.key }) {
+            let property = try Self.property(name: field, type: type)
+            properties.append(property)
         }
+
+        let root = DynamicGenerationSchema(name: "ExtractionResult", properties: properties)
+
+        do {
+            return try GenerationSchema(root: root, dependencies: [])
+        } catch {
+            throw ValidationError("Failed to build schema: \(error)")
+        }
+    }
+
+    /// Maps a user-supplied type string to a `DynamicGenerationSchema.Property`.
+    @available(macOS 26, *)
+    private static func property(name: String, type: Any) throws -> DynamicGenerationSchema.Property {
+        guard let typeString = type as? String else {
+            throw ValidationError("Invalid type for '\(name)'. Expected a string like 'string'.")
+        }
+
+        let fieldSchema: DynamicGenerationSchema
+        switch typeString.lowercased() {
+        case "string", "str":
+            fieldSchema = DynamicGenerationSchema(type: String.self)
+        case "number":
+            fieldSchema = DynamicGenerationSchema(type: Double.self)
+        case "integer", "int":
+            fieldSchema = DynamicGenerationSchema(type: Int.self)
+        case "boolean", "bool":
+            fieldSchema = DynamicGenerationSchema(type: Bool.self)
+        default:
+            throw ValidationError("Unsupported type for '\(name)': '\(typeString)'.")
+        }
+
+        return DynamicGenerationSchema.Property(name: name, schema: fieldSchema)
+    }
+
+    /// Parses JSON and re-encodes it with pretty-printing and sorted keys.
+    private static func prettyPrintJSON(_ jsonString: String) throws -> Data {
+        guard let jsonData = jsonString.data(using: .utf8) else {
+            throw ValidationError("Failed to parse model output as JSON.")
+        }
+
+        let jsonObject = try JSONSerialization.jsonObject(with: jsonData, options: [])
+        let prettyData = try JSONSerialization.data(
+            withJSONObject: jsonObject,
+            options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        )
+        return prettyData
     }
 }
