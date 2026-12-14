@@ -21,6 +21,8 @@ These use Apple's NaturalLanguage framework directly. Fast, no model loading.
 | `entities` | Named entity extraction (people, places, orgs) |
 | `langid` | Language identification |
 | `similar` | Cosine similarity between two texts |
+| `tokens` | Word, character, sentence, and paragraph counts |
+| `readability` | Flesch–Kincaid grade level and reading time |
 
 ### FoundationModels-based — requires macOS 26+
 
@@ -35,6 +37,11 @@ macOS 15 but will print a clear error if you run them before upgrading.
 | `proofread` | Grammar and style correction |
 | `extract` | Pull structured data from unstructured text |
 | `classify` | Score text against a fixed set of labels |
+| `translate` | Translate text to a target language |
+| `qa` | Answer questions about the text |
+| `simplify` | Simplify text to plain language |
+| `title` | Generate titles for text |
+| `outline` | Generate an outline of the text |
 
 ## Build
 
@@ -45,7 +52,7 @@ swift build -c release
 Binaries land in `.build/release/`. Copy them to your PATH:
 
 ```bash
-cp .build/release/{sentiment,entities,langid,similar,summarize,tagit,rewrite,proofread,extract,classify} /usr/local/bin/
+cp .build/release/{sentiment,entities,langid,similar,tokens,readability,summarize,tagit,rewrite,proofread,extract,classify,translate,qa,simplify,title,outline} /usr/local/bin/
 ```
 
 ## Usage
@@ -92,6 +99,36 @@ similar doc_a.txt doc_b.txt
 # [████████████████░░░░] 82.3% similar
 
 similar doc_a.txt doc_b.txt --json
+```
+
+### tokens
+
+```bash
+echo "The quick brown fox jumps over the lazy dog." | tokens
+# words:        9
+# characters:   45
+# sentences:    2
+# paragraphs:   1
+# language:     en
+# reading time: 3 sec
+
+cat article.txt | tokens --json
+```
+
+### readability
+
+```bash
+echo "The quick brown fox jumps over the lazy dog." | readability
+# grade level:     0.6
+# sentences:       2
+# words:           9
+# syllables:       11
+# avg words/sentence: 4.5
+# avg syllables/word: 1.22
+# language:        en
+# reading time:    3 sec
+
+cat article.txt | readability --json
 ```
 
 ### summarize
@@ -147,6 +184,55 @@ echo "The app keeps crashing on launch" | classify --labels 'bug,question,featur
 # ████░░░░░░░░░░░░░░░░  bug  73.2%
 
 echo "How do I reset my password?" | classify --labels 'bug,question,feature' --top 2
+```
+
+### translate
+
+```bash
+echo "The quick brown fox jumps over the lazy dog." | translate --to es
+# El rápido marrón zorro salta sobre el perezoso perro.
+
+cat article.txt | translate --to fr --json
+```
+
+### qa
+
+```bash
+echo "The quick brown fox jumps over the lazy dog." | qa --question "What animal is mentioned?"
+# Fox
+
+cat article.txt | qa --question "What is the main topic?" --json
+```
+
+### simplify
+
+```bash
+echo "The quick brown fox jumps over the lazy dog." | simplify
+# A fast brown fox leaps over a lazy dog.
+
+cat article.txt | simplify --level 5 --json
+```
+
+### title
+
+```bash
+echo "The quick brown fox jumps over the lazy dog." | title
+# The Quick Brown Fox
+# Jumps Over the Lazy Dog
+
+cat article.txt | title --count 5 --json
+```
+
+### outline
+
+```bash
+echo "The quick brown fox jumps over the lazy dog." | outline
+# **Outline**
+#
+# I. **Main Sentence**
+#    - The quick brown fox jumps over the lazy dog.
+
+cat article.txt | outline --json
 ```
 
 ## Composing tools

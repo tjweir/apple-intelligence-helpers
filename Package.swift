@@ -41,6 +41,16 @@ let package = Package(
             dependencies: ["AIHelpers"],
             path: "Sources/Tools/similar"
         ),
+        .executableTarget(
+            name: "tokens",
+            dependencies: ["AIHelpers"],
+            path: "Sources/Tools/tokens"
+        ),
+        .executableTarget(
+            name: "readability",
+            dependencies: ["AIHelpers"],
+            path: "Sources/Tools/readability"
+        ),
 
         // --- FoundationModels-based tools ---
 
@@ -73,6 +83,31 @@ let package = Package(
             name: "extract",
             dependencies: ["AIHelpers"],
             path: "Sources/Tools/extract"
+        ),
+        .executableTarget(
+            name: "qa",
+            dependencies: ["AIHelpers"],
+            path: "Sources/Tools/qa"
+        ),
+        .executableTarget(
+            name: "translate",
+            dependencies: ["AIHelpers"],
+            path: "Sources/Tools/translate"
+        ),
+        .executableTarget(
+            name: "simplify",
+            dependencies: ["AIHelpers"],
+            path: "Sources/Tools/simplify"
+        ),
+        .executableTarget(
+            name: "title",
+            dependencies: ["AIHelpers"],
+            path: "Sources/Tools/title"
+        ),
+        .executableTarget(
+            name: "outline",
+            dependencies: ["AIHelpers"],
+            path: "Sources/Tools/outline"
         ),
     ]
 )
