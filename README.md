@@ -260,6 +260,38 @@ for a in docs/*.txt; do
 done
 ```
 
+## Real-world examples
+
+**Process a folder of articles** — summarize each one, then generate keywords for indexing:
+
+```bash
+for f in articles/*.md; do
+  echo "=== $f ==="
+  cat "$f" | summarize --style bullets
+  cat "$f" | tagit --style keywords
+done
+```
+
+**Triage customer feedback** — see the overall tone, then pull out what people are talking about:
+
+```bash
+cat feedback.txt | sentiment
+cat feedback.txt | entities --json | head -40
+```
+
+**Work with multilingual content** — translate a foreign-language article, then summarize it in English:
+
+```bash
+cat article_de.txt | translate --to en | summarize
+```
+
+**Check your writing** — make sure a draft is accessible to a general audience:
+
+```bash
+cat draft.md | readability
+cat draft.md | simplify --level 5
+```
+
 ## License
 
 MIT
