@@ -27,6 +27,10 @@ struct Similar: ParsableCommand {
     @Option(name: .long, help: "Language for embeddings (default: en).")
     var language: String = "en"
 
+    static func main() {
+        CLI.main(Self.self)
+    }
+
     mutating func run() throws {
         let textA = try TextInput.read(from: fileA)
         let textB = try TextInput.read(from: fileB)

@@ -15,17 +15,17 @@ struct LangID: ParsableCommand {
         """
     )
 
-    @Argument(help: "Path to a text file. Omit to read from stdin.")
-    var file: String?
-
-    @Flag(name: .long, help: "Output as JSON.")
-    var json = false
+    @OptionGroup var options: CommonOptions
 
     @Option(name: .long, help: "Max number of language hypotheses to return.")
     var topK: Int = 1
 
+    static func main() {
+        CLI.main(Self.self)
+    }
+
     mutating func run() throws {
-        let text = try TextInput.read(from: file)
+        let text = try TextInput.read(from: options.file)
 
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(text)
@@ -40,11 +40,11 @@ struct LangID: ParsableCommand {
                     confidence: $0.value
                 )}
 
-            if json {
+            if options.json {
                 try Output.json(results)
             } else {
                 for h in results {
-                    print("\(h.name) (\(h.code)): \(String(format: "%.1f%%", h.confidence * 100))")
+                    print("\(h.name) (\(h.code)): \(Formatting.percent(h.confidence))")
                 }
             }
         } else {
@@ -56,7 +56,7 @@ struct LangID: ParsableCommand {
                 code: lang.rawValue,
                 name: friendlyName(for: lang)
             )
-            if json {
+            if options.json {
                 try Output.json(result)
             } else {
                 print("\(result.name) (\(result.code))")

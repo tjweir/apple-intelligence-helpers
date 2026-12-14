@@ -18,11 +18,7 @@ struct TagIt: AsyncParsableCommand {
         """
     )
 
-    @Argument(help: "Path to a text file. Omit to read from stdin.")
-    var file: String?
-
-    @Flag(name: .long, help: "Output as JSON.")
-    var json = false
+    @OptionGroup var options: CommonOptions
 
     @Option(name: .long, help: "Maximum number of tags to generate.")
     var max: Int = 10
@@ -30,8 +26,12 @@ struct TagIt: AsyncParsableCommand {
     @Option(name: .long, help: "Tag style: topics, keywords, hashtags.")
     var style: TagStyle = .topics
 
+    static func main() async {
+        await CLI.main(Self.self)
+    }
+
     mutating func run() async throws {
-        let text = try TextInput.read(from: file)
+        let text = try TextInput.read(from: options.file)
 
         guard #available(macOS 26, *) else {
             throw ModelError.unavailable
@@ -74,7 +74,7 @@ struct TagIt: AsyncParsableCommand {
                 .prefix(max)
         )
 
-        if json {
+        if options.json {
             try Output.json(TagResult(tags: tags, style: style.rawValue))
         } else {
             for tag in tags {

@@ -18,17 +18,17 @@ struct Proofread: AsyncParsableCommand {
         """
     )
 
-    @Argument(help: "Path to a text file. Omit to read from stdin.")
-    var file: String?
-
-    @Flag(name: .long, help: "Output as JSON.")
-    var json = false
+    @OptionGroup var options: CommonOptions
 
     @Flag(name: .long, help: "Show suggestions instead of corrected text.")
     var suggestions = false
 
+    static func main() async {
+        await CLI.main(Self.self)
+    }
+
     mutating func run() async throws {
-        let text = try TextInput.read(from: file)
+        let text = try TextInput.read(from: options.file)
 
         guard #available(macOS 26, *) else {
             throw ModelError.unavailable
@@ -63,7 +63,7 @@ struct Proofread: AsyncParsableCommand {
 
         let result = corrected.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        if json {
+        if options.json {
             try Output.json(ProofreadResult(
                 corrected: result,
                 hadChanges: result != text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -95,7 +95,7 @@ struct Proofread: AsyncParsableCommand {
 
         let items = reply.suggestions
 
-        if json {
+        if options.json {
             try Output.json(SuggestionsResult(
                 suggestions: items.map { SuggestionItem(issue: $0.issue, suggestion: $0.suggestion) }
             ))

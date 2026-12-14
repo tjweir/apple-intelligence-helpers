@@ -14,11 +14,7 @@ struct Summarize: AsyncParsableCommand {
         """
     )
 
-    @Argument(help: "Path to a text file. Omit to read from stdin.")
-    var file: String?
-
-    @Flag(name: .long, help: "Output as JSON.")
-    var json = false
+    @OptionGroup var options: CommonOptions
 
     @Option(name: .long, help: "Number of sentences in the summary (approximate).")
     var sentences: Int = 3
@@ -26,8 +22,12 @@ struct Summarize: AsyncParsableCommand {
     @Option(name: .long, help: "Summary style: brief, detailed, bullets.")
     var style: SummaryStyle = .brief
 
+    static func main() async {
+        await CLI.main(Self.self)
+    }
+
     mutating func run() async throws {
-        let text = try TextInput.read(from: file)
+        let text = try TextInput.read(from: options.file)
 
         guard #available(macOS 26, *) else {
             throw ModelError.unavailable
@@ -62,15 +62,17 @@ struct Summarize: AsyncParsableCommand {
             prompt: prompt
         )
 
-        if json {
-            try Output.json(SummaryResult(
-                summary: summary.trimmingCharacters(in: .whitespacesAndNewlines),
+        let summaryText = summary.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        try Output.emit(
+            SummaryResult(
+                summary: summaryText,
                 style: style.rawValue,
                 inputLength: text.count
-            ))
-        } else {
-            Output.text(summary.trimmingCharacters(in: .whitespacesAndNewlines))
-        }
+            ),
+            asJSON: options.json,
+            text: summaryText
+        )
     }
 }
 

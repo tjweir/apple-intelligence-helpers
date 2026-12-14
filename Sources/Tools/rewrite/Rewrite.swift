@@ -14,17 +14,17 @@ struct Rewrite: AsyncParsableCommand {
         """
     )
 
-    @Argument(help: "Path to a text file. Omit to read from stdin.")
-    var file: String?
-
-    @Flag(name: .long, help: "Output as JSON.")
-    var json = false
+    @OptionGroup var options: CommonOptions
 
     @Option(name: .long, help: "Target tone: professional, casual, concise, friendly, academic.")
     var tone: Tone = .concise
 
+    static func main() async {
+        await CLI.main(Self.self)
+    }
+
     mutating func run() async throws {
-        let text = try TextInput.read(from: file)
+        let text = try TextInput.read(from: options.file)
 
         guard #available(macOS 26, *) else {
             throw ModelError.unavailable
@@ -66,15 +66,15 @@ struct Rewrite: AsyncParsableCommand {
 
         let rewritten = result.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        if json {
-            try Output.json(RewriteResult(
+        try Output.emit(
+            RewriteResult(
                 original: text,
                 rewritten: rewritten,
                 tone: tone.rawValue
-            ))
-        } else {
-            Output.text(rewritten)
-        }
+            ),
+            asJSON: options.json,
+            text: rewritten
+        )
     }
 }
 

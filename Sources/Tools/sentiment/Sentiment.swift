@@ -15,21 +15,21 @@ struct Sentiment: ParsableCommand {
         """
     )
 
-    @Argument(help: "Path to a text file. Omit to read from stdin.")
-    var file: String?
-
-    @Flag(name: .long, help: "Output as JSON.")
-    var json = false
+    @OptionGroup var options: CommonOptions
 
     @Flag(name: .long, help: "Analyze per-sentence instead of the whole text.")
     var perSentence = false
 
+    static func main() {
+        CLI.main(Self.self)
+    }
+
     mutating func run() throws {
-        let text = try TextInput.read(from: file)
+        let text = try TextInput.read(from: options.file)
 
         if perSentence {
             let results = analyzeSentences(text)
-            if json {
+            if options.json {
                 try Output.json(results)
             } else {
                 for r in results {
@@ -40,7 +40,7 @@ struct Sentiment: ParsableCommand {
         } else {
             let score = analyzeOverall(text)
             let label = sentimentLabel(score)
-            if json {
+            if options.json {
                 try Output.json(SentimentResult(score: score, label: label))
             } else {
                 let icon = sentimentIcon(score)

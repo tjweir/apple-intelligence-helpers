@@ -15,17 +15,17 @@ struct Entities: ParsableCommand {
         """
     )
 
-    @Argument(help: "Path to a text file. Omit to read from stdin.")
-    var file: String?
-
-    @Flag(name: .long, help: "Output as JSON.")
-    var json = false
+    @OptionGroup var options: CommonOptions
 
     @Option(name: .long, help: "Filter to a specific entity type: person, place, organization.")
     var type: String?
 
+    static func main() {
+        CLI.main(Self.self)
+    }
+
     mutating func run() throws {
-        let text = try TextInput.read(from: file)
+        let text = try TextInput.read(from: options.file)
         var grouped = extractEntities(from: text)
 
         // Apply type filter if requested.
@@ -33,7 +33,7 @@ struct Entities: ParsableCommand {
             grouped = grouped.filter { $0.type.lowercased() == type }
         }
 
-        if json {
+        if options.json {
             try Output.json(grouped)
         } else {
             for group in grouped {

@@ -15,4 +15,13 @@ public enum Output {
     public static func text(_ string: String) {
         print(string)
     }
+
+    /// Print either the JSON form of `value` or the plain-text form, depending on `asJSON`.
+    public static func emit<T: Encodable>(_ value: T, asJSON: Bool, text: String) throws {
+        if asJSON {
+            try json(value)
+        } else {
+            print(text)
+        }
+    }
 }

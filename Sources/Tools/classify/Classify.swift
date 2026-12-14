@@ -18,8 +18,7 @@ struct Classify: AsyncParsableCommand {
         """
     )
 
-    @Argument(help: "Path to a text file. Omit to read from stdin.")
-    var file: String?
+    @OptionGroup var options: CommonOptions
 
     @Option(name: .long, help: "Comma-separated labels to choose from.")
     var labels: String
@@ -27,11 +26,12 @@ struct Classify: AsyncParsableCommand {
     @Option(name: .long, help: "Show only the highest-scoring labels.")
     var top: Int?
 
-    @Flag(name: .long, help: "Output as JSON.")
-    var json = false
+    static func main() async {
+        await CLI.main(Self.self)
+    }
 
     mutating func run() async throws {
-        let text = try TextInput.read(from: file)
+        let text = try TextInput.read(from: options.file)
         let wanted = try Self.parseLabels(labels)
 
         if let top, top < 1 {
@@ -45,7 +45,7 @@ struct Classify: AsyncParsableCommand {
         let ranked = try await Self.score(text, labels: wanted)
         let shown = top.map { Array(ranked.prefix($0)) } ?? ranked
 
-        if json {
+        if options.json {
             try Output.json(ClassifiedLabels(labels: shown))
         } else {
             Self.printRanking(shown)
@@ -143,8 +143,8 @@ struct Classify: AsyncParsableCommand {
         for entry in ranked {
             // Bars show absolute confidence, so a 50% score is always half a bar
             // no matter how the other labels scored.
-            let bar = String(repeating: "█", count: Int((entry.confidence * 20).rounded()))
-            let score = String(format: "%.1f%%", entry.confidence * 100)
+            let bar = Formatting.bar(entry.confidence)
+            let score = Formatting.percent(entry.confidence)
             let label = entry.label.padding(toLength: column, withPad: " ", startingAt: 0)
             Output.text("\(bar)  \(label)  \(score)")
         }

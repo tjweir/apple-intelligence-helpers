@@ -22,14 +22,17 @@ struct Extract: AsyncParsableCommand {
         """
     )
 
-    @Argument(help: "Path to a text file. Omit to read from stdin.")
-    var file: String?
+    @OptionGroup var options: CommonOptions
 
     @Option(name: .long, help: "JSON schema describing fields to extract, e.g. '{\"name\":\"string\",\"date\":\"string\"}'.")
     var schema: String
 
+    static func main() async {
+        await CLI.main(Self.self)
+    }
+
     mutating func run() async throws {
-        let text = try TextInput.read(from: file)
+        let text = try TextInput.read(from: options.file)
 
         // Validate that the schema is valid JSON.
         guard let schemaData = schema.data(using: .utf8),
