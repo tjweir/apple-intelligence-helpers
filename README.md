@@ -55,6 +55,17 @@ Binaries land in `.build/release/`. Copy them to your PATH:
 cp .build/release/{sentiment,entities,langid,similar,tokens,readability,summarize,tagit,rewrite,proofread,extract,classify,translate,qa,simplify,title,outline} /usr/local/bin/
 ```
 
+## Testing
+
+The tools share a small `AIHelpers` library — input handling, text analysis,
+formatting, and JSON output — so the behavior is defined in one place. That
+library is covered by a unit test suite, which also pins the uniform error
+contract (the `Error: …` message and exit code `64`) every tool follows.
+
+```bash
+swift test
+```
+
 ## Usage
 
 Every tool reads from a file argument or stdin, and supports `--json` for structured output.
