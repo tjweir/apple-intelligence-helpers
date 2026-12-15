@@ -1,0 +1,109 @@
+import Foundation
+import NaturalLanguage
+
+/// Deterministic, model-free text analysis shared by the CLI tools.
+///
+/// Word, sentence, paragraph, and syllable counts, a reading-time estimate,
+/// and language detection all live here so every tool reports the same numbers
+/// for the same input, and the logic is unit-testable without spawning a
+/// process.
+public enum TextAnalysis {
+
+    /// Average reading speed, in words per minute, for the reading-time estimate.
+    public static let wordsPerMinute = 200
+
+    /// Count words by splitting on whitespace and newlines.
+    public static func countWords(_ text: String) -> Int {
+        text.split(whereSeparator: { $0.isWhitespace || $0.isNewline }).count
+    }
+
+    /// Split on any run of the given terminator characters, ignoring empty runs.
+    /// Text without a trailing terminator still counts as one unit.
+    public static func countUnits(_ text: String,
+                                 separators: [String] = [".", "!", "?", "…"]) -> Int {
+        var count = 0
+        var currentLength = 0
+
+        for character in text {
+            if separators.contains(String(character)) {
+                if currentLength > 0 {
+                    count += 1
+                    currentLength = 0
+                }
+            } else {
+                currentLength += 1
+            }
+        }
+
+        if currentLength > 0 {
+            count += 1
+        }
+
+        return count
+    }
+
+    /// Count paragraph breaks, which are blank lines between blocks of text.
+    public static func countParagraphs(_ text: String) -> Int {
+        let blocks = text.components(separatedBy: "\n\n")
+        return blocks.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.count
+    }
+
+    /// Estimate syllables by counting vowel groups, with a floor of one per word.
+    public static func countSyllables(_ text: String) -> Int {
+        text
+            .split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+            .map(syllableCount)
+            .reduce(0, +)
+    }
+
+    /// Estimate reading time for a word count, scaled by `wordsPerMinute`.
+    public static func readingTime(wordCount: Int) -> String {
+        guard wordCount > 0 else { return "0 min" }
+
+        let minutes = Double(wordCount) / Double(wordsPerMinute)
+
+        if minutes < 1 {
+            let seconds = Int((minutes * 60).rounded())
+            return "\(max(seconds, 1)) sec"
+        }
+
+        if minutes < 60 {
+            return "\(Int(minutes.rounded())) min"
+        }
+
+        let hours = Int(minutes) / 60
+        let remainder = Int(minutes) % 60
+        return remainder > 0 ? "\(hours) hr \(remainder) min" : "\(hours) hr"
+    }
+
+    /// Use Apple's NaturalLanguage framework to identify the dominant language.
+    /// Returns "und" when no language can be determined.
+    public static func detectLanguage(_ text: String) -> String {
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(text)
+        return recognizer.dominantLanguage?.rawValue ?? "und"
+    }
+
+    /// Count vowel groups in a single word.
+    private static func syllableCount(_ word: Substring) -> Int {
+        let lowercase = word.lowercased()
+        var syllableCount = 0
+        var previousWasVowel = false
+
+        for character in lowercase {
+            let isVowel = character == "a" || character == "e" || character == "i"
+                || character == "o" || character == "u" || character == "y"
+
+            if isVowel {
+                if !previousWasVowel {
+                    syllableCount += 1
+                }
+                previousWasVowel = true
+            } else {
+                previousWasVowel = false
+            }
+        }
+
+        return syllableCount
+    }
+}

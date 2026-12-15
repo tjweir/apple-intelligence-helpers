@@ -109,5 +109,13 @@ let package = Package(
             dependencies: ["AIHelpers"],
             path: "Sources/Tools/outline"
         ),
+
+        // --- Tests ---
+
+        .testTarget(
+            name: "AIHelpersTests",
+            dependencies: ["AIHelpers"],
+            path: "Tests/AIHelpersTests"
+        ),
     ]
 )

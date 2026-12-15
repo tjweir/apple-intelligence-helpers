@@ -44,6 +44,24 @@ public enum CLI {
 
     // MARK: - Private
 
+    /// The uniform failure text: an "Error: " line, the usage for the
+    /// command that failed, and a pointer to the full help.
+    ///
+    /// ArgumentParser renders a different amount of text depending on which
+    /// option was wrong, so every failure is reshaped into this one shape
+    /// before it reaches the user.
+    static func errorText<T: ParsableCommand>(_ error: any Error, for type: T.Type) -> String {
+        var output = "Error: \(type.message(for: error))"
+
+        let usage = type.usageString()
+        if !usage.isEmpty {
+            output += "\n\n\(usage)"
+        }
+
+        output += "\n\nSee '--help' for more information."
+        return output
+    }
+
     /// Print the error and the usage for the command, then exit.
     ///
     /// A help request (or any other clean exit) is not a failure: it is handed
@@ -55,17 +73,8 @@ public enum CLI {
             type.exit(withError: error)
         }
 
-        var output = "Error: \(type.message(for: error))"
-
-        let usage = type.usageString()
-        if !usage.isEmpty {
-            output += "\n\n\(usage)"
-        }
-
-        output += "\n\nSee '--help' for more information."
-
         let errorStream = FileHandle.standardError
-        if let data = output.data(using: .utf8) {
+        if let data = errorText(error, for: type).data(using: .utf8) {
             try? errorStream.write(contentsOf: data)
         }
 
