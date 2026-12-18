@@ -134,6 +134,16 @@ let package = Package(
             dependencies: ["AIHelpers"],
             path: "Sources/Tools/transliterate"
         ),
+        .executableTarget(
+            name: "ngrams",
+            dependencies: ["AIHelpers"],
+            path: "Sources/Tools/ngrams"
+        ),
+        .executableTarget(
+            name: "grammar-check",
+            dependencies: ["AIHelpers"],
+            path: "Sources/Tools/grammar-check"
+        ),
 
         // --- Tests ---
 

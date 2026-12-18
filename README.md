@@ -23,6 +23,11 @@ These use Apple's NaturalLanguage framework directly. Fast, no model loading.
 | `similar` | Cosine similarity between two texts |
 | `tokens` | Word, character, sentence, and paragraph counts |
 | `readability` | Flesch–Kincaid grade level and reading time |
+| `words` | Show the most frequent words in a text |
+| `diff` | Compare two texts and show the differences |
+| `ngrams` | Count repeated word sequences in a text |
+| `grammar-check` | Flag common mechanical issues in a text |
+| `transliterate` | Convert text between writing systems |
 
 ### FoundationModels-based — requires macOS 26+
 
@@ -44,8 +49,6 @@ macOS 15 but will print a clear error if you run them before upgrading.
 | `outline` | Generate an outline of the text |
 | `action-items` | Pull action items and commitments from text |
 | `expand` | Expand notes or bullets into fuller prose |
-| `words` | Show the most frequent words in a text |
-| `diff` | Compare two texts and show the differences |
 
 ## Build
 
@@ -56,7 +59,7 @@ swift build -c release
 Binaries land in `.build/release/`. Copy them to your PATH:
 
 ```bash
-cp .build/release/{sentiment,entities,langid,similar,tokens,readability,summarize,tagit,rewrite,proofread,extract,classify,translate,qa,simplify,title,outline,action-items,expand,words,diff} /usr/local/bin/
+cp .build/release/{sentiment,entities,langid,similar,tokens,readability,words,diff,ngrams,grammar-check,transliterate,summarize,tagit,rewrite,proofread,extract,classify,translate,qa,simplify,title,outline,action-items,expand} /usr/local/bin/
 ```
 
 ## Testing
@@ -264,9 +267,10 @@ cat notes.txt | action-items --json
 
 ```bash
 echo "draft sections: intro, methods, results, discussion" | expand --target 300
-```
+# Expanded prose draft
 
-The expanded draft is printed along with its target word count. On modern Macs with a latest branch of a language model installed locally, that amount of text can be read in a few seconds before it's sent to a cloud CLI.
+echo "draft sections: intro, methods, results, discussion" | expand --target 300 --json
+```
 
 ### words
 
@@ -286,9 +290,45 @@ echo "the quick brown dog" > b.txt
 diff a.txt b.txt
 # the quick brown [-fox-] {+dog+}
 # 1 change: 1 deletion, 1 insertion.
+
+diff a.txt b.txt --json
 ```
 
-The two texts are compared word by word, with the changed parts marked, and a summary line is printed. On modern Macs with a latest branch of a language model installed locally, that amount of text can be read in a few seconds before it's sent to a cloud CLI.
+### ngrams
+
+```bash
+echo "the quick brown fox jumps over the lazy dog" | ngrams --top 3
+# brown fox  1
+# fox jumps  1
+# jumps over  1
+
+echo "ha ha ha" | ngrams --n 2 --json
+# {"distinct": 1, "n": 2, "top": [{"word": "ha ha", "count": 2}]}
+
+ngrams article.txt
+```
+
+### grammar-check
+
+```bash
+echo "the the cat and the dog" | grammar-check
+# repeated-word  'the' is repeated
+
+echo "There is a big big problem" | grammar-check --json
+# {"issues": [{"kind": "repeated-word", "detail": "'big' is repeated"}]}
+```
+
+### transliterate
+
+```bash
+echo "Привет мир" | transliterate --transform cyrillic-latin
+# Privet mir
+
+echo "café" | transliterate --transform latin-ascii
+# cafe
+
+transliterate notes.txt --transform greek-latin --json
+```
 
 ## Composing tools
 
