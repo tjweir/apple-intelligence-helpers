@@ -124,6 +124,11 @@ let package = Package(
             dependencies: ["AIHelpers"],
             path: "Sources/Tools/words"
         ),
+        .executableTarget(
+            name: "diff",
+            dependencies: ["AIHelpers"],
+            path: "Sources/Tools/diff"
+        ),
 
         // --- Tests ---
 

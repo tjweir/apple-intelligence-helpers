@@ -45,6 +45,7 @@ macOS 15 but will print a clear error if you run them before upgrading.
 | `action-items` | Pull action items and commitments from text |
 | `expand` | Expand notes or bullets into fuller prose |
 | `words` | Show the most frequent words in a text |
+| `diff` | Compare two texts and show the differences |
 
 ## Build
 
@@ -55,7 +56,7 @@ swift build -c release
 Binaries land in `.build/release/`. Copy them to your PATH:
 
 ```bash
-cp .build/release/{sentiment,entities,langid,similar,tokens,readability,summarize,tagit,rewrite,proofread,extract,classify,translate,qa,simplify,title,outline,action-items,expand,words} /usr/local/bin/
+cp .build/release/{sentiment,entities,langid,similar,tokens,readability,summarize,tagit,rewrite,proofread,extract,classify,translate,qa,simplify,title,outline,action-items,expand,words,diff} /usr/local/bin/
 ```
 
 ## Testing
@@ -276,6 +277,18 @@ echo "the quick brown fox" | words --top 2
 ```
 
 Building a frequency table of every distinct word in the input, counting them, and printing the most common ones.
+
+### diff
+
+```bash
+echo "the quick brown fox" > a.txt
+echo "the quick brown dog" > b.txt
+diff a.txt b.txt
+# the quick brown [-fox-] {+dog+}
+# 1 change: 1 deletion, 1 insertion.
+```
+
+The two texts are compared word by word, with the changed parts marked, and a summary line is printed. On modern Macs with a latest branch of a language model installed locally, that amount of text can be read in a few seconds before it's sent to a cloud CLI.
 
 ## Composing tools
 
