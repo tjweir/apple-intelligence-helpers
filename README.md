@@ -387,6 +387,49 @@ cat draft.md | readability
 cat draft.md | simplify --level 5
 ```
 
+## Pipelines
+
+The tools compose with each other and with standard Unix tools.
+
+**Compare a draft to the original, then count what changed** — the diff is the
+source of truth, and the n-grams show which phrases moved most:
+
+```bash
+diff original.txt draft.txt | head -20
+cat original.txt draft.txt | ngrams --top 5
+```
+
+**Catch typos before committing** — flag the mechanical issues, fix, then
+re-check:
+
+```bash
+git diff --name-only | xargs grammar-check
+# or only the files you touched in the last commit
+git diff --name-only HEAD~1 | xargs grammar-check
+```
+
+**Strip accents for a filename-friendly slug**, then check the result:
+
+```bash
+cat notes.txt | transliterate --transform latin-ascii | words --top 3
+```
+
+**Three stages: detect the language, translate, then summarize** — one file in,
+an English summary out:
+
+```bash
+langid article_de.txt | head -1
+cat article_de.txt | translate --to en | summarize --style bullets
+```
+
+**Sort a list of receipts by amount** — extract, then let `sort` do the work:
+
+```bash
+for f in receipts/*.txt; do
+  extract --schema '{"vendor":"string","total":"number","date":"string"}' "$f"
+done | jq -s 'sort_by(.total) | reverse'
+```
+
 ## License
 
 MIT
