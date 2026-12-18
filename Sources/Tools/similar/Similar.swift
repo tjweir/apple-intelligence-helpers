@@ -15,14 +15,7 @@ struct Similar: ParsableCommand {
         """
     )
 
-    @Argument(help: "First text file.")
-    var fileA: String
-
-    @Argument(help: "Second text file.")
-    var fileB: String
-
-    @Flag(name: .long, help: "Output as JSON.")
-    var json = false
+    @OptionGroup var options: CommonOptions
 
     @Option(name: .long, help: "Language for embeddings (default: en).")
     var language: String = "en"
@@ -32,8 +25,7 @@ struct Similar: ParsableCommand {
     }
 
     mutating func run() throws {
-        let textA = try TextInput.read(from: fileA)
-        let textB = try TextInput.read(from: fileB)
+        let (textA, textB) = try Self.resolveTexts(options.file, options.file2)
 
         let lang = NLLanguage(rawValue: language)
         guard let embedding = NLEmbedding.sentenceEmbedding(for: lang) else {
@@ -47,23 +39,36 @@ struct Similar: ParsableCommand {
         // Convert to a similarity score in [0, 1].
         let similarity = max(0, 1.0 - distance / 2.0)
 
-        if json {
+        if options.json {
             try Output.json(SimilarityResult(
                 similarity: similarity,
                 distance: distance,
                 language: language
             ))
         } else {
-            let pct = String(format: "%.1f%%", similarity * 100)
-            let bar = makeBar(similarity)
+            let bar = Formatting.bar(similarity)
+            let pct = Formatting.percent(similarity)
             print("\(bar) \(pct) similar")
         }
     }
 
-    private func makeBar(_ value: Double, width: Int = 20) -> String {
-        let filled = Int(value * Double(width))
-        let empty = width - filled
-        return "[" + String(repeating: "█", count: filled) + String(repeating: "░", count: empty) + "]"
+    /// Resolves the two texts to compare. Each side is a file path when given;
+    /// a missing side is read from stdin. Similarity is symmetric, so it does not
+    /// matter which side the file and the piped text land on.
+    private static func resolveTexts(_ fileA: String?, _ fileB: String?) throws -> (String, String) {
+        if let fileA, let fileB {
+            return (try TextInput.read(from: fileA), try TextInput.read(from: fileB))
+        }
+
+        guard let filePath = fileA ?? fileB else {
+            throw ValidationError(
+                "Provide two text files to compare, or pipe one text via stdin and pass the other as a file."
+            )
+        }
+
+        let fileText = try TextInput.read(from: filePath)
+        let stdinText = try TextInput.read(from: nil)
+        return (fileText, stdinText)
     }
 }
 

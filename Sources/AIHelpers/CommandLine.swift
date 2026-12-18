@@ -32,11 +32,7 @@ public enum CLI {
     public static func main<T: AsyncParsableCommand>(_ type: T.Type) async {
         do {
             var command = try type.parseAsRoot()
-            if var asyncCommand = command as? AsyncParsableCommand {
-                try await asyncCommand.run()
-            } else {
-                try command.run()
-            }
+            try await command.run()
         } catch {
             report(error, for: type)
         }

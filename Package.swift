@@ -129,6 +129,11 @@ let package = Package(
             dependencies: ["AIHelpers"],
             path: "Sources/Tools/diff"
         ),
+        .executableTarget(
+            name: "transliterate",
+            dependencies: ["AIHelpers"],
+            path: "Sources/Tools/transliterate"
+        ),
 
         // --- Tests ---
 

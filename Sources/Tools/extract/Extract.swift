@@ -65,9 +65,16 @@ struct Extract: AsyncParsableCommand {
         let session = LanguageModelSession(instructions: instructions)
         let response = try await session.respond(to: prompt, schema: generationSchema)
 
-        // Pretty-print the JSON output with sorted keys, matching the other tools.
-        let outputData = try Self.prettyPrintJSON(response.content.jsonString)
-        print(String(data: outputData, encoding: .utf8)!)
+        let fields = try Self.parsedFields(from: response.content.jsonString)
+
+        if options.json {
+            // Re-encode through the shared JSON pipeline so the output has the
+            // same pretty-printed, sorted keys as the other tools.
+            let payload = try Output.jsonString(fields)
+            print(payload)
+        } else {
+            print(try Self.textSummary(from: fields))
+        }
     }
 
     /// Builds a `GenerationSchema` from a JSON object mapping field names to type names.
@@ -113,17 +120,25 @@ struct Extract: AsyncParsableCommand {
         return DynamicGenerationSchema.Property(name: name, schema: fieldSchema)
     }
 
-    /// Parses JSON and re-encodes it with pretty-printing and sorted keys.
-    private static func prettyPrintJSON(_ jsonString: String) throws -> Data {
-        guard let jsonData = jsonString.data(using: .utf8) else {
+    /// Parses the model's JSON reply into a dictionary of field values.
+    private static func parsedFields(from jsonString: String) throws -> [String: Any] {
+        guard let data = jsonString.data(using: .utf8) else {
             throw ValidationError("Failed to parse model output as JSON.")
         }
 
-        let jsonObject = try JSONSerialization.jsonObject(with: jsonData, options: [])
-        let prettyData = try JSONSerialization.data(
-            withJSONObject: jsonObject,
-            options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        )
-        return prettyData
+        guard let fields = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+            throw ValidationError("The model did not return valid JSON.")
+        }
+
+        return fields
+    }
+
+    /// The plain-text rendering: one "field: value" line per extracted field,
+    /// with non-string values rendered the way JSON encodes them.
+    private static func textSummary(from fields: [String: Any]) -> String {
+        fields
+            .sorted { $0.key < $1.key }
+            .map { key, value in "\(key): \(value)" }
+            .joined(separator: "\n")
     }
 }

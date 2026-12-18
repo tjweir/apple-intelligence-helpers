@@ -24,6 +24,21 @@ public enum ModelError: Error, CustomStringConvertible {
 /// the tools that depend on this will print a clear error message.
 public enum ModelSession {
 
+    /// Whether the foundation model is available on this machine.
+    ///
+    /// On macOS versions before 26 (or any platform without the framework),
+    /// this returns `false` and calling `generate` throws `ModelError.unavailable`.
+    public static var isAvailable: Bool {
+        #if canImport(FoundationModels)
+        if #available(macOS 26, *) {
+            return SystemLanguageModel.default.isAvailable
+        }
+        return false
+        #else
+        return false
+        #endif
+    }
+
     #if canImport(FoundationModels)
 
     /// Check that the Foundation Models framework is available at runtime.

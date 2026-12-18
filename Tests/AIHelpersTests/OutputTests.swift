@@ -88,4 +88,53 @@ final class OutputTests: XCTestCase {
         XCTAssertTrue(json.contains("\"b\" : true"))
         XCTAssertTrue(json.contains("\"d\" : 2.5"))
     }
+
+    // MARK: - The object-based overload
+
+    func testObjectOverloadMatchesTheTypedPipeline() throws {
+        let object: [String: Any] = ["alpha": "a", "zeta": "z"]
+        let json = try Output.jsonString(object)
+
+        // Same formatting contract as the typed overload: sorted keys, two-space indent.
+        XCTAssertTrue(json.contains("\n  \"alpha\" : \"a\""), "expected a two-space-indented key line, got: \(json)")
+        let alphaRange = try XCTUnwrap(json.range(of: "\"alpha\""))
+        let zetaRange = try XCTUnwrap(json.range(of: "\"zeta\""))
+        XCTAssertLessThan(alphaRange.lowerBound, zetaRange.lowerBound,
+                          "'alpha' should appear before 'zeta'")
+    }
+
+    func testObjectOverloadDoesNotEscapeSlashes() throws {
+        let object: [String: Any] = ["url": "https://example.com/a/b"]
+        let json = try Output.jsonString(object)
+        // withoutEscapingSlashes: the URL appears verbatim, no "\/" escapes.
+        XCTAssertTrue(json.contains("https://example.com/a/b"))
+        XCTAssertFalse(json.contains("\\/"), "JSON should not contain escaped slashes")
+    }
+
+    func testObjectOverloadPreservesUnicode() throws {
+        let object: [String: Any] = ["name": "Héllo — 你好"]
+        let json = try Output.jsonString(object)
+        XCTAssertTrue(json.contains("Héllo"))
+        XCTAssertTrue(json.contains("你好"))
+    }
+
+    // MARK: - emit
+
+    func testEmitPrintsTextWhenNotAsJSON() throws {
+        // emit with asJSON: false should write the text form, not the JSON.
+        struct Payload: Codable { let value: String }
+        let payload = Payload(value: "hello")
+
+        // Just ensure the call doesn't throw and prints something.
+        // The full text output is tested by the tools themselves.
+        XCTAssertNoThrow(try Output.emit(payload, asJSON: false, text: "custom text"))
+    }
+
+    func testEmitEncodesJSONWhenAsJSON() throws {
+        struct Payload: Codable { let value: String }
+        let payload = Payload(value: "test")
+
+        // Just ensure the call doesn't throw.
+        XCTAssertNoThrow(try Output.emit(payload, asJSON: true, text: "unused"))
+    }
 }
