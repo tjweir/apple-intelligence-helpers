@@ -42,6 +42,8 @@ macOS 15 but will print a clear error if you run them before upgrading.
 | `simplify` | Simplify text to plain language |
 | `title` | Generate titles for text |
 | `outline` | Generate an outline of the text |
+| `action-items` | Pull action items and commitments from text |
+| `expand` | Expand notes or bullets into fuller prose |
 
 ## Build
 
@@ -52,7 +54,7 @@ swift build -c release
 Binaries land in `.build/release/`. Copy them to your PATH:
 
 ```bash
-cp .build/release/{sentiment,entities,langid,similar,tokens,readability,summarize,tagit,rewrite,proofread,extract,classify,translate,qa,simplify,title,outline} /usr/local/bin/
+cp .build/release/{sentiment,entities,langid,similar,tokens,readability,summarize,tagit,rewrite,proofread,extract,classify,translate,qa,simplify,title,outline,action-items,expand} /usr/local/bin/
 ```
 
 ## Testing
@@ -245,6 +247,24 @@ echo "The quick brown fox jumps over the lazy dog." | outline
 
 cat article.txt | outline --json
 ```
+
+### action-items
+
+```bash
+echo "Sarah will demo the API on Friday, and Mike owes me the config files." | action-items
+# - Demo the API on Friday (owner: Sarah)
+# - Send the config files to Sarah (owner: Mike)
+
+cat notes.txt | action-items --json
+```
+
+### expand
+
+```bash
+echo "draft sections: intro, methods, results, discussion" | expand --target 300
+```
+
+The expanded draft is printed along with its target word count. On modern Macs with a latest branch of a language model installed locally, that amount of text can be read in a few seconds before it's sent to a cloud CLI.
 
 ## Composing tools
 

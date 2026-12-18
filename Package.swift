@@ -109,6 +109,16 @@ let package = Package(
             dependencies: ["AIHelpers"],
             path: "Sources/Tools/outline"
         ),
+        .executableTarget(
+            name: "action-items",
+            dependencies: ["AIHelpers"],
+            path: "Sources/Tools/action-items"
+        ),
+        .executableTarget(
+            name: "expand",
+            dependencies: ["AIHelpers"],
+            path: "Sources/Tools/expand"
+        ),
 
         // --- Tests ---
 
