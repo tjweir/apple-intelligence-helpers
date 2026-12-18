@@ -17,6 +17,30 @@ public enum TextAnalysis {
         text.split(whereSeparator: { $0.isWhitespace || $0.isNewline }).count
     }
 
+    /// Count how often each distinct word appears in the text.
+    ///
+    /// Words are lowercased and stripped of surrounding punctuation before
+    /// counting, so "Hello," and "hello" land in the same bucket.
+    public static func wordFrequencies(_ text: String) -> [String: Int] {
+        var counts: [String: Int] = [:]
+        for raw in text.split(whereSeparator: { $0.isWhitespace || $0.isNewline }) {
+            let word = raw.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+            guard !word.isEmpty else { continue }
+            counts[word.lowercased(), default: 0] += 1
+        }
+        return counts
+    }
+
+    /// Word frequencies ordered by count (most frequent first); ties are
+    /// broken alphabetically so the output is deterministic.
+    public static func wordFrequenciesRanked(_ text: String) -> [(word: String, count: Int)] {
+        wordFrequencies(text)
+            .sorted {
+                $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value
+            }
+            .map { (word: $0.key, count: $0.value) }
+    }
+
     /// Split on any run of the given terminator characters, ignoring empty runs.
     /// Text without a trailing terminator still counts as one unit.
     public static func countUnits(_ text: String,

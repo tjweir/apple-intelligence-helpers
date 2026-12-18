@@ -44,6 +44,7 @@ macOS 15 but will print a clear error if you run them before upgrading.
 | `outline` | Generate an outline of the text |
 | `action-items` | Pull action items and commitments from text |
 | `expand` | Expand notes or bullets into fuller prose |
+| `words` | Show the most frequent words in a text |
 
 ## Build
 
@@ -54,7 +55,7 @@ swift build -c release
 Binaries land in `.build/release/`. Copy them to your PATH:
 
 ```bash
-cp .build/release/{sentiment,entities,langid,similar,tokens,readability,summarize,tagit,rewrite,proofread,extract,classify,translate,qa,simplify,title,outline,action-items,expand} /usr/local/bin/
+cp .build/release/{sentiment,entities,langid,similar,tokens,readability,summarize,tagit,rewrite,proofread,extract,classify,translate,qa,simplify,title,outline,action-items,expand,words} /usr/local/bin/
 ```
 
 ## Testing
@@ -265,6 +266,16 @@ echo "draft sections: intro, methods, results, discussion" | expand --target 300
 ```
 
 The expanded draft is printed along with its target word count. On modern Macs with a latest branch of a language model installed locally, that amount of text can be read in a few seconds before it's sent to a cloud CLI.
+
+### words
+
+```bash
+echo "the quick brown fox" | words --top 2
+# fox  1
+# quick  1
+```
+
+Building a frequency table of every distinct word in the input, counting them, and printing the most common ones.
 
 ## Composing tools
 

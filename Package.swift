@@ -119,6 +119,11 @@ let package = Package(
             dependencies: ["AIHelpers"],
             path: "Sources/Tools/expand"
         ),
+        .executableTarget(
+            name: "words",
+            dependencies: ["AIHelpers"],
+            path: "Sources/Tools/words"
+        ),
 
         // --- Tests ---
 
