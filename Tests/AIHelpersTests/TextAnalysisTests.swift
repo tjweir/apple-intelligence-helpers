@@ -180,4 +180,67 @@ final class TextAnalysisTests: XCTestCase {
         // NLLanguageRecognizer cannot identify a language for an empty string.
         XCTAssertEqual(TextAnalysis.detectLanguage(""), "und")
     }
+
+    // MARK: - Word frequencies
+
+    func testWordFrequenciesCountsEachDistinctWord() {
+        let counts = TextAnalysis.wordFrequencies("one two three two one one")
+        XCTAssertEqual(counts["one"], 3)
+        XCTAssertEqual(counts["two"], 2)
+        XCTAssertEqual(counts["three"], 1)
+        XCTAssertEqual(counts.count, 3)
+    }
+
+    func testWordFrequenciesLowercasesAndStripsPunctuation() {
+        // "Hello," and "hello" land in the same bucket.
+        let counts = TextAnalysis.wordFrequencies("Hello, world. hello, world.")
+        XCTAssertEqual(counts["hello"], 2)
+        XCTAssertEqual(counts["world"], 2)
+    }
+
+    func testWordFrequenciesOnEmptyStringReturnsEmptyDictionary() {
+        XCTAssertTrue(TextAnalysis.wordFrequencies("").isEmpty)
+    }
+
+    func testWordFrequenciesRankedOrdersByCountDescending() {
+        let ranked = TextAnalysis.wordFrequenciesRanked("apple apple banana")
+        XCTAssertEqual(ranked.map(\.word), ["apple", "banana"])
+        XCTAssertEqual(ranked.map(\.count), [2, 1])
+    }
+
+    func testWordFrequenciesRankedBreaksTiesAlphabetically() {
+        // All counts are 1, so the alphabetical tiebreak decides the order.
+        let ranked = TextAnalysis.wordFrequenciesRanked("b a c")
+        XCTAssertEqual(ranked.map(\.word), ["a", "b", "c"])
+    }
+
+    // MARK: - N-grams
+
+    func testNgramsCountsDistinctSequencesOfGivenLength() {
+        let counts = TextAnalysis.ngrams("the quick brown fox jumps over the lazy dog", n: 2)
+        XCTAssertEqual(counts["the quick"], 1)
+        XCTAssertEqual(counts["quick brown"], 1)
+        XCTAssertEqual(counts["the lazy"], 1)
+        XCTAssertEqual(counts.count, 8)
+    }
+
+    func testNgramsRepeatedSequenceIsCountedOncePerOccurrence() {
+        let counts = TextAnalysis.ngrams("ha ha ha", n: 2)
+        XCTAssertEqual(counts["ha ha"], 2)
+        XCTAssertEqual(counts.count, 1)
+    }
+
+    func testNgramsOnSingleWordTextHasNoRepeatedBigrams() {
+        XCTAssertTrue(TextAnalysis.ngrams("hello", n: 2).isEmpty)
+    }
+
+    func testNgramsWithNOneReturnsSingleWordCounts() {
+        let counts = TextAnalysis.ngrams("a b a", n: 1)
+        XCTAssertEqual(counts["a"], 2)
+        XCTAssertEqual(counts["b"], 1)
+    }
+
+    func testNgramsOnEmptyStringReturnsEmptyDictionary() {
+        XCTAssertTrue(TextAnalysis.ngrams("", n: 2).isEmpty)
+    }
 }

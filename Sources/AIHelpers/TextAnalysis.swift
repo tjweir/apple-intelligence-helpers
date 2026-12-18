@@ -41,6 +41,29 @@ public enum TextAnalysis {
             .map { (word: $0.key, count: $0.value) }
     }
 
+    /// Split into lowercased word tokens by punctuation and whitespace.
+    public static func tokenize(_ text: String) -> [String] {
+        text.lowercased()
+            .split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+            .map(String.init)
+    }
+
+    /// Count how often each sequence of `n` consecutive words occurs in the
+    /// text. Keys are the words joined with single spaces.
+    public static func ngrams(_ text: String, n: Int) -> [String: Int] {
+        guard n > 0 else { return [:] }
+
+        let words = tokenize(text)
+        guard words.count >= n, !words.isEmpty else { return [:] }
+
+        var counts: [String: Int] = [:]
+        for start in 0...(words.count - n) {
+            let gram = words[start..<(start + n)].joined(separator: " ")
+            counts[gram, default: 0] += 1
+        }
+        return counts
+    }
+
     /// Split on any run of the given terminator characters, ignoring empty runs.
     /// Text without a trailing terminator still counts as one unit.
     public static func countUnits(_ text: String,
